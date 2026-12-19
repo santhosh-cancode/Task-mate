@@ -1,16 +1,18 @@
-
 import React, { useEffect, useState } from "react";
 import {
   CheckCircle,
   Clock,
   ListTodo,
   AlertCircle,
-  Target
+  Target,
+  ClipboardList
 } from "lucide-react";
 
 import {
   BarChart,
   Bar,
+  Cell,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -20,6 +22,8 @@ import {
 import StatCard from "../components/StatCard";
 
 const API = "http://127.0.0.1:5000";
+
+const BAR_COLORS = ["#10b981", "#f59e0b", "#e11d48"];
 
 function Dashboard() {
   const [tasks, setTasks] = useState([]);
@@ -90,6 +94,12 @@ function Dashboard() {
 
   const recentTasks = tasks.slice(0, 5);
 
+  const getPriorityClass = (priority) => {
+    if (priority === "High") return "priority-badge priority-high";
+    if (priority === "Medium") return "priority-badge priority-medium";
+    return "priority-badge priority-low";
+  };
+
   return (
     <main className="dashboard">
 
@@ -99,7 +109,10 @@ function Dashboard() {
       </div>
 
       {loading ? (
-        <p>Loading dashboard...</p>
+        <div className="loading-state">
+          <div className="loading-spinner" />
+          <p>Loading dashboard...</p>
+        </div>
       ) : (
         <>
           <div className="stats-grid">
@@ -107,81 +120,61 @@ function Dashboard() {
             <StatCard
               title="Total Tasks"
               value={total}
-              icon={<ListTodo size={22} />}
-              color="#dbeafe"
+              icon={<ListTodo size={20} color="#4f46e5" />}
+              color="#eef2ff"
               description="All your tasks"
             />
 
             <StatCard
               title="Completed"
               value={completed}
-              icon={<CheckCircle size={22} />}
-              color="#dcfce7"
+              icon={<CheckCircle size={20} color="#059669" />}
+              color="#ecfdf5"
               description="Tasks finished"
             />
 
             <StatCard
               title="Pending"
               value={pending}
-              icon={<Clock size={22} />}
-              color="#fef3c7"
+              icon={<Clock size={20} color="#d97706" />}
+              color="#fffbeb"
               description="Tasks remaining"
             />
 
             <StatCard
               title="Overdue"
               value={overdue}
-              icon={<AlertCircle size={22} />}
-              color="#fee2e2"
+              icon={<AlertCircle size={20} color="#e11d48" />}
+              color="#fff1f2"
               description="Need attention"
             />
 
           </div>
 
-          <section className="panel" style={{ marginBottom: 20 }}>
+          <section className="panel progress-panel">
 
-            <div style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}>
+            <div className="progress-header">
               <h3>
-                <Target
-                  size={19}
-                  style={{
-                    verticalAlign: "middle",
-                    marginRight: 8
-                  }}
-                />
+                <span className="progress-title-icon">
+                  <Target size={17} />
+                </span>
                 Overall Progress
               </h3>
 
-              <strong>{completionRate}%</strong>
+              <strong className="progress-badge">{completionRate}%</strong>
             </div>
 
-            <div style={{
-              height: 10,
-              background: "#e2e8f0",
-              borderRadius: 20,
-              marginTop: 18,
-              overflow: "hidden"
-            }}>
-              <div style={{
-                width: `${completionRate}%`,
-                height: "100%",
-                background: "#2563eb",
-                borderRadius: 20,
-                transition: "width 0.3s"
-              }} />
+            <div className="progress-track">
+              <div
+                className="progress-fill"
+                style={{ width: `${completionRate}%` }}
+              />
             </div>
 
-            <p style={{
-              color: "#94a3b8",
-              fontSize: 13,
-              marginTop: 10
-            }}>
-              {completed} out of {total} tasks completed
-            </p>
+            <div className="progress-meta">
+              <span>{completed} out of {total} tasks completed</span>
+              <span>{pending} remaining</span>
+            </div>
 
           </section>
 
@@ -190,21 +183,56 @@ function Dashboard() {
             <section className="panel chart-panel">
 
               <h3>Task Overview</h3>
-              <p>Live statistics from your tasks</p>
+              <p className="panel-subtitle">Live statistics from your tasks</p>
 
               <div className="chart">
 
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                    <XAxis dataKey="name" />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
+                  <BarChart
+                    data={chartData}
+                    margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="4 4"
+                      vertical={false}
+                      stroke="#e5e9f2"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#64748b", fontSize: 12, fontWeight: 500 }}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#94a3b8", fontSize: 12 }}
+                    />
+                    <Tooltip
+                      cursor={{ fill: "#f1f5f9", radius: 8 }}
+                      contentStyle={{
+                        backgroundColor: "#ffffff",
+                        border: "1px solid #e5e9f2",
+                        borderRadius: "12px",
+                        boxShadow: "0 10px 24px -4px rgba(15, 23, 42, 0.1)",
+                        fontSize: "13px",
+                        color: "#0f172a"
+                      }}
+                    />
 
                     <Bar
                       dataKey="tasks"
-                      fill="#2563eb"
-                      radius={[5, 5, 0, 0]}
-                    />
+                      radius={[8, 8, 0, 0]}
+                      barSize={48}
+                    >
+                      {chartData.map((entry, index) => (
+                        <Cell
+                          key={entry.name}
+                          fill={BAR_COLORS[index % BAR_COLORS.length]}
+                        />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
 
@@ -214,35 +242,52 @@ function Dashboard() {
 
             <section className="panel recent-panel">
 
-              <h3>Recent Tasks</h3>
-              <p>Your latest saved tasks</p>
-
-              {recentTasks.length === 0 && (
-                <p style={{ marginTop: 20 }}>
-                  No tasks available.
-                </p>
-              )}
-
-              {recentTasks.map(task => (
-
-                <div className="task-row" key={task.id}>
-
-                  <div>
-                    <h4>{task.name}</h4>
-                    <span>{task.priority} Priority</span>
-                  </div>
-
-                  <span className={
-                    task.completed
-                      ? "status completed"
-                      : "status pending"
-                  }>
-                    {task.completed ? "Completed" : "Pending"}
-                  </span>
-
+              <div className="panel-header">
+                <div>
+                  <h3>Recent Tasks</h3>
+                  <p className="panel-subtitle">Your latest saved tasks</p>
                 </div>
+                <span className="count-pill">{recentTasks.length}</span>
+              </div>
 
-              ))}
+              {recentTasks.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-state-icon">
+                    <ClipboardList size={22} />
+                  </div>
+                  <p>No tasks available.</p>
+                </div>
+              ) : (
+                <div className="task-list">
+                  {recentTasks.map(task => (
+
+                    <div
+                      className={`task-row ${task.completed ? "is-completed" : ""}`}
+                      key={task.id}
+                    >
+
+                      <div className="task-row-content">
+                        <h4>{task.name}</h4>
+                        <div className="task-meta">
+                          <span className={getPriorityClass(task.priority)}>
+                            {task.priority} Priority
+                          </span>
+                        </div>
+                      </div>
+
+                      <span className={
+                        task.completed
+                          ? "status completed"
+                          : "status pending"
+                      }>
+                        {task.completed ? "Completed" : "Pending"}
+                      </span>
+
+                    </div>
+
+                  ))}
+                </div>
+              )}
 
             </section>
 

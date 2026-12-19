@@ -1,5 +1,19 @@
 
 import React, { useState } from "react";
+import {
+  CheckSquare,
+  Mail,
+  Lock,
+  User,
+  LogOut,
+  ArrowRight,
+  CalendarDays,
+  BarChart3,
+  ListChecks,
+  AlertCircle,
+  CheckCircle2,
+  Sparkles
+} from "lucide-react";
 
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
@@ -94,102 +108,223 @@ function App() {
 
   // LOGIN AND REGISTER SCREEN
   if (!token) {
+    const isSuccessMessage =
+      message && message.toLowerCase().includes("successful");
+
     return (
-      <div style={styles.authPage}>
-        <div style={styles.authCard}>
-          <h1 style={styles.logo}>TaskMate</h1>
+      <div className="auth-page">
+        <aside className="auth-hero">
+          <div className="auth-orb auth-orb-1" />
+          <div className="auth-orb auth-orb-2" />
 
-          <p style={styles.subtitle}>
-            {isRegister
-              ? "Create your account"
-              : "Welcome back! Please login"}
-          </p>
+          <div className="auth-hero-brand">
+            <div className="auth-hero-icon">
+              <CheckSquare size={22} />
+            </div>
+            <span>TaskMate</span>
+          </div>
 
-          <form onSubmit={handleAuth}>
-            {isRegister && (
-              <input
-                style={styles.input}
-                type="text"
-                placeholder="Full Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            )}
+          <div className="auth-hero-content">
+            <div className="auth-hero-badge">
+              <Sparkles size={13} />
+              Smart Productivity Workspace
+            </div>
 
-            <input
-              style={styles.input}
-              type="email"
-              placeholder="Email Address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+            <h1>Organize your work with clarity and momentum.</h1>
 
-            <input
-              style={styles.input}
-              type="password"
-              placeholder="Password (minimum 8 characters)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
-              required
-            />
+            <p>
+              Plan daily priorities, track every deadline, and visualize your
+              progress in one calm, focused workspace.
+            </p>
 
-            {message && (
-              <p style={styles.message}>{message}</p>
-            )}
+            <div className="auth-features">
+              <div className="auth-feature">
+                <div className="auth-feature-icon">
+                  <ListChecks size={17} />
+                </div>
+                <div>
+                  <strong>Structured Task Management</strong>
+                  <span>Prioritize, filter, and complete tasks effortlessly.</span>
+                </div>
+              </div>
 
-            <button
-              type="submit"
-              style={styles.button}
-              disabled={loading}
-            >
-              {loading
-                ? "Please wait..."
-                : isRegister
-                ? "Create Account"
-                : "Login"}
-            </button>
-          </form>
+              <div className="auth-feature">
+                <div className="auth-feature-icon">
+                  <CalendarDays size={17} />
+                </div>
+                <div>
+                  <strong>Visual Deadline Calendar</strong>
+                  <span>Stay ahead of upcoming due dates at a glance.</span>
+                </div>
+              </div>
 
-          <p style={styles.switchText}>
-            {isRegister
-              ? "Already have an account?"
-              : "Don't have an account?"}
+              <div className="auth-feature">
+                <div className="auth-feature-icon">
+                  <BarChart3 size={17} />
+                </div>
+                <div>
+                  <strong>Live Productivity Analytics</strong>
+                  <span>Track completion rates and priority balance.</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
-            <button
-              type="button"
-              style={styles.switchButton}
-              onClick={() => {
-                setIsRegister(!isRegister);
-                setMessage("");
-              }}
-            >
-              {isRegister ? "Login" : "Register"}
-            </button>
-          </p>
-        </div>
+          <div className="auth-hero-footer">
+            TaskMate &bull; Focus on what matters most.
+          </div>
+        </aside>
+
+        <section className="auth-form-panel">
+          <div className="auth-card">
+            <div className="auth-mobile-brand">
+              <div className="auth-logo-badge">
+                <CheckSquare size={21} />
+              </div>
+              <h1>TaskMate</h1>
+            </div>
+
+            <div className="auth-card-header">
+              <h1 className="auth-logo">
+                {isRegister ? "Create account" : "Welcome back"}
+              </h1>
+
+              <p className="auth-subtitle">
+                {isRegister
+                  ? "Create your account"
+                  : "Welcome back! Please login"}
+              </p>
+            </div>
+
+            <form onSubmit={handleAuth}>
+              {isRegister && (
+                <div className="auth-field">
+                  <label className="auth-label">Full Name</label>
+                  <div className="auth-input-wrap">
+                    <span className="auth-input-icon">
+                      <User size={17} />
+                    </span>
+                    <input
+                      className="auth-input"
+                      type="text"
+                      placeholder="Full Name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="auth-field">
+                <label className="auth-label">Email Address</label>
+                <div className="auth-input-wrap">
+                  <span className="auth-input-icon">
+                    <Mail size={17} />
+                  </span>
+                  <input
+                    className="auth-input"
+                    type="email"
+                    placeholder="Email Address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="auth-field">
+                <label className="auth-label">Password</label>
+                <div className="auth-input-wrap">
+                  <span className="auth-input-icon">
+                    <Lock size={17} />
+                  </span>
+                  <input
+                    className="auth-input"
+                    type="password"
+                    placeholder="Password (minimum 8 characters)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    minLength={8}
+                    required
+                  />
+                </div>
+              </div>
+
+              {message && (
+                <p
+                  className={`auth-message ${
+                    isSuccessMessage ? "success" : "error"
+                  }`}
+                >
+                  {isSuccessMessage ? (
+                    <CheckCircle2 size={16} />
+                  ) : (
+                    <AlertCircle size={16} />
+                  )}
+                  <span>{message}</span>
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="auth-button"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span className="auth-spinner" />
+                    Please wait...
+                  </>
+                ) : (
+                  <>
+                    {isRegister ? "Create Account" : "Login"}
+                    <ArrowRight size={17} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <p className="auth-switch">
+              {isRegister
+                ? "Already have an account?"
+                : "Don't have an account?"}
+
+              <button
+                type="button"
+                className="auth-switch-button"
+                onClick={() => {
+                  setIsRegister(!isRegister);
+                  setMessage("");
+                }}
+              >
+                {isRegister ? "Login" : "Register"}
+              </button>
+            </p>
+          </div>
+        </section>
       </div>
     );
   }
 
   // MAIN TASKMATE APPLICATION
   return (
-    <div>
+    <div className="app-shell">
       <Sidebar page={page} setPage={setPage} />
 
       <Header />
 
-      <div style={styles.userBar}>
-        <span>
+      <div className="user-bar">
+        <span className="user-bar-info">
+          <span className="user-bar-dot" />
           Welcome, <strong>{user?.name || "User"}</strong>
         </span>
 
         <button
           onClick={handleLogout}
-          style={styles.logoutButton}
+          className="logout-button"
         >
+          <LogOut size={14} />
           Logout
         </button>
       </div>
@@ -201,100 +336,5 @@ function App() {
     </div>
   );
 }
-
-const styles = {
-  authPage: {
-    minHeight: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "#f4f6fa",
-    padding: "20px",
-    fontFamily: "Arial, sans-serif"
-  },
-
-  authCard: {
-    width: "100%",
-    maxWidth: "400px",
-    background: "#ffffff",
-    padding: "35px",
-    borderRadius: "14px",
-    boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
-    boxSizing: "border-box"
-  },
-
-  logo: {
-    textAlign: "center",
-    color: "#2563eb",
-    marginBottom: "8px"
-  },
-
-  subtitle: {
-    textAlign: "center",
-    color: "#64748b",
-    marginBottom: "28px"
-  },
-
-  input: {
-    width: "100%",
-    padding: "13px",
-    marginBottom: "15px",
-    border: "1px solid #dbe1ea",
-    borderRadius: "7px",
-    boxSizing: "border-box",
-    fontSize: "14px"
-  },
-
-  button: {
-    width: "100%",
-    padding: "13px",
-    background: "#2563eb",
-    color: "#ffffff",
-    border: "none",
-    borderRadius: "7px",
-    fontSize: "15px",
-    fontWeight: "bold",
-    cursor: "pointer"
-  },
-
-  message: {
-    color: "#dc2626",
-    fontSize: "13px",
-    marginBottom: "15px"
-  },
-
-  switchText: {
-    textAlign: "center",
-    marginTop: "22px",
-    fontSize: "14px",
-    color: "#64748b"
-  },
-
-  switchButton: {
-    border: "none",
-    background: "none",
-    color: "#2563eb",
-    fontWeight: "bold",
-    cursor: "pointer",
-    marginLeft: "5px"
-  },
-
-  userBar: {
-    display: "flex",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    gap: "15px",
-    padding: "12px 25px"
-  },
-
-  logoutButton: {
-    background: "#dc2626",
-    color: "#ffffff",
-    border: "none",
-    padding: "9px 16px",
-    borderRadius: "6px",
-    cursor: "pointer"
-  }
-};
 
 export default App;

@@ -1,6 +1,16 @@
 
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, Check, Search, Pencil, X } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Check,
+  Search,
+  Pencil,
+  X,
+  Calendar,
+  AlertCircle,
+  ClipboardList
+} from "lucide-react";
 
 const API = "http://127.0.0.1:5000";
 
@@ -188,6 +198,12 @@ function Tasks() {
     return "#16a34a";
   };
 
+  const getPriorityClass = (value) => {
+    if (value === "High") return "priority-badge priority-high";
+    if (value === "Medium") return "priority-badge priority-medium";
+    return "priority-badge priority-low";
+  };
+
   return (
     <main className="dashboard">
 
@@ -196,48 +212,64 @@ function Tasks() {
         <p>Organize your daily activities.</p>
       </div>
 
-      <div className="task-form">
-        <input
-          placeholder="Enter your task..."
-          value={name}
-          onChange={e => setName(e.target.value)}
-        />
+      <div className={`task-form-card ${editingId ? "editing" : ""}`}>
+        <div className="task-form-label">
+          {editingId ? (
+            <>
+              <Pencil size={13} />
+              Editing Task
+            </>
+          ) : (
+            <>
+              <Plus size={13} />
+              Create New Task
+            </>
+          )}
+        </div>
 
-        <select
-          value={priority}
-          onChange={e => setPriority(e.target.value)}
-        >
-          <option>High</option>
-          <option>Medium</option>
-          <option>Low</option>
-        </select>
+        <div className="task-form">
+          <input
+            type="text"
+            placeholder="Enter your task..."
+            value={name}
+            onChange={e => setName(e.target.value)}
+          />
 
-        <input
-          type="date"
-          value={dueDate}
-          onChange={e => setDueDate(e.target.value)}
-        />
+          <select
+            value={priority}
+            onChange={e => setPriority(e.target.value)}
+          >
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
 
-        <button onClick={saveTask} disabled={loading}>
-          {editingId ? <Pencil size={17} /> : <Plus size={17} />}
-          {loading ? "Saving..." : editingId ? "Update Task" : "Add Task"}
-        </button>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={e => setDueDate(e.target.value)}
+          />
 
-        {editingId && (
-          <button onClick={resetForm} type="button">
-            <X size={17} /> Cancel
+          <button onClick={saveTask} disabled={loading}>
+            {editingId ? <Pencil size={16} /> : <Plus size={16} />}
+            {loading ? "Saving..." : editingId ? "Update Task" : "Add Task"}
           </button>
-        )}
+
+          {editingId && (
+            <button
+              onClick={resetForm}
+              type="button"
+              className="btn-secondary"
+            >
+              <X size={16} /> Cancel
+            </button>
+          )}
+        </div>
       </div>
 
-      <div style={{
-        display: "flex",
-        gap: 12,
-        flexWrap: "wrap",
-        margin: "25px 0"
-      }}>
-        <div className="search-box" style={{ flex: 1 }}>
-          <Search size={18} />
+      <div className="tasks-toolbar">
+        <div className="search-box">
+          <Search size={17} />
           <input
             placeholder="Search tasks..."
             value={search}
@@ -246,6 +278,7 @@ function Tasks() {
         </div>
 
         <select
+          className="filter-select"
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value)}
         >
@@ -255,6 +288,7 @@ function Tasks() {
         </select>
 
         <select
+          className="filter-select"
           value={priorityFilter}
           onChange={e => setPriorityFilter(e.target.value)}
         >
@@ -266,62 +300,91 @@ function Tasks() {
       </div>
 
       <div className="panel">
-        <h3>Tasks ({filteredTasks.length})</h3>
+        <div className="panel-header">
+          <h3>
+            Tasks
+            <span className="count-pill">{filteredTasks.length}</span>
+          </h3>
+        </div>
 
-        {filteredTasks.length === 0 && (
-          <p style={{ marginTop: 20 }}>No matching tasks found.</p>
-        )}
-
-        {filteredTasks.map(task => {
-          const overdue =
-            !task.completed &&
-            task.due_date &&
-            task.due_date < todayString;
-
-          return (
-            <div className="task-row" key={task.id}>
-              <div style={{ flex: 1 }}>
-                <h4 style={{
-                  textDecoration: task.completed ? "line-through" : "none",
-                  color: task.completed ? "#94a3b8" : "#1e293b"
-                }}>
-                  {task.name}
-                </h4>
-
-                <div style={{
-                  display: "flex",
-                  gap: 15,
-                  flexWrap: "wrap",
-                  marginTop: 8
-                }}>
-                  <span style={{ color: getPriorityColor(task.priority) }}>
-                    {task.priority} Priority
-                  </span>
-
-                  <span>Due: {task.due_date || "No deadline"}</span>
-
-                  {overdue && (
-                    <span style={{ color: "#dc2626" }}>Overdue</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="task-actions">
-                <button title="Edit task" onClick={() => editTask(task)}>
-                  <Pencil size={17} />
-                </button>
-
-                <button title="Complete task" onClick={() => toggleTask(task)}>
-                  <Check size={18} />
-                </button>
-
-                <button title="Delete task" onClick={() => deleteTask(task.id)}>
-                  <Trash2 size={18} />
-                </button>
-              </div>
+        {filteredTasks.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-state-icon">
+              <ClipboardList size={22} />
             </div>
-          );
-        })}
+            <p>No matching tasks found.</p>
+          </div>
+        ) : (
+          <div className="task-list">
+            {filteredTasks.map(task => {
+              const overdue =
+                !task.completed &&
+                task.due_date &&
+                task.due_date < todayString;
+
+              return (
+                <div
+                  className={`task-row ${task.completed ? "is-completed" : ""} ${
+                    overdue ? "is-overdue" : ""
+                  }`}
+                  key={task.id}
+                >
+                  <div className="task-row-content">
+                    <h4>{task.name}</h4>
+
+                    <div className="task-meta">
+                      <span
+                        className={getPriorityClass(task.priority)}
+                        style={{ color: getPriorityColor(task.priority) }}
+                      >
+                        {task.priority} Priority
+                      </span>
+
+                      <span className="task-due">
+                        <Calendar size={13} />
+                        Due: {task.due_date || "No deadline"}
+                      </span>
+
+                      {overdue && (
+                        <span className="overdue-badge">
+                          <AlertCircle size={12} />
+                          Overdue
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="task-actions">
+                    <button
+                      title="Edit task"
+                      onClick={() => editTask(task)}
+                    >
+                      <Pencil size={15} />
+                    </button>
+
+                    <button
+                      className={`action-complete ${
+                        task.completed ? "is-done" : ""
+                      }`}
+                      title="Complete task"
+                      onClick={() => toggleTask(task)}
+                    >
+                      <Check size={16} />
+                    </button>
+
+                    <button
+                      className="action-delete"
+                      title="Delete task"
+                      onClick={() => deleteTask(task.id)}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </main>
   );

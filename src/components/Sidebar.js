@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   LayoutDashboard,
@@ -20,13 +19,18 @@ function Sidebar({ page, setPage }) {
   return (
     <aside className="sidebar">
       <div className="logo">
-        <CheckSquare size={27} />
-        <h2>TaskMate</h2>
+        <div className="logo-icon">
+          <CheckSquare size={21} />
+        </div>
+        <div>
+          <h2>TaskMate</h2>
+          <span className="logo-subtitle">Productivity Suite</span>
+        </div>
       </div>
 
       <p className="menu-title">MENU</p>
 
-      <nav>
+      <nav className="sidebar-nav">
         {menu.map(item => {
           const Icon = item.icon;
 
@@ -35,18 +39,19 @@ function Sidebar({ page, setPage }) {
               key={item.id}
               className={`nav-item ${page === item.id ? "active" : ""}`}
               onClick={() => setPage(item.id)}
+              title={item.name}
             >
               <Icon size={19} />
-              {item.name}
+              <span>{item.name}</span>
             </button>
           );
         })}
       </nav>
 
       <div className="sidebar-bottom">
-        <button className="nav-item">
+        <button className="nav-item" title="Settings">
           <Settings size={19} />
-          Settings
+          <span>Settings</span>
         </button>
       </div>
     </aside>

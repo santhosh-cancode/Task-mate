@@ -80,14 +80,27 @@ function Calendar() {
 
           <h3>{months[month]} {year}</h3>
 
-          <div>
-            <button onClick={previousMonth}>
-              <ChevronLeft />
-            </button>
+          <div className="calendar-controls">
+            <div className="calendar-legend">
+              <span className="calendar-legend-item">
+                <span className="calendar-legend-dot pending" />
+                Pending
+              </span>
+              <span className="calendar-legend-item">
+                <span className="calendar-legend-dot completed" />
+                Completed
+              </span>
+            </div>
 
-            <button onClick={nextMonth}>
-              <ChevronRight />
-            </button>
+            <div className="calendar-nav-btns">
+              <button onClick={previousMonth} aria-label="Previous month">
+                <ChevronLeft size={18} />
+              </button>
+
+              <button onClick={nextMonth} aria-label="Next month">
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
 
         </div>
@@ -101,7 +114,7 @@ function Calendar() {
           ))}
 
           {Array.from({ length: firstDay }).map((_, index) => (
-            <div key={`empty-${index}`} />
+            <div className="calendar-empty-cell" key={`empty-${index}`} />
           ))}
 
           {Array.from({ length: daysInMonth }).map((_, index) => {
@@ -118,7 +131,7 @@ function Calendar() {
                 className={`calendar-date ${isToday ? "today" : ""}`}
                 key={day}
               >
-                <strong>{day}</strong>
+                <span className="calendar-date-num">{day}</span>
 
                 {dateTasks.map(task => (
                   <div
