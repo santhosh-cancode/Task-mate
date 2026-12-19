@@ -21,7 +21,7 @@ import {
 
 import StatCard from "../components/StatCard";
 
-const API = "http://127.0.0.1:5000";
+const API = "https://santhoshsakthivel.pythonanywhere.com";
 
 const BAR_COLORS = ["#10b981", "#f59e0b", "#e11d48"];
 

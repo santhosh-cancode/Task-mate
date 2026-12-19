@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const API = "http://127.0.0.1:5000";
+const API = "https://santhoshsakthivel.pythonanywhere.com";
 
 function Calendar() {
   const [tasks, setTasks] = useState([]);

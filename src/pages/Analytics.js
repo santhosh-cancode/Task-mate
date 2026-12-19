@@ -19,7 +19,7 @@ import {
   YAxis
 } from "recharts";
 
-const API = "http://127.0.0.1:5000";
+const API = "https://santhoshsakthivel.pythonanywhere.com";
 
 const COLORS = ["#10b981", "#6366f1", "#f59e0b"];
 const PRIORITY_COLORS = ["#e11d48", "#f59e0b", "#10b981"];
