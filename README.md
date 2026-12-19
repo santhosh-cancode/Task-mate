@@ -1,70 +1,90 @@
-# Getting Started with Create React App
+# TaskMate – Smart Task Manager
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+TaskMate is a smart task management application designed to help users organize tasks, manage priorities, track deadlines, and monitor productivity.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- User Registration and Login
+- JWT-based Authentication
+- Personal Task Management
+- Create, Edit, and Delete Tasks
+- Mark Tasks as Completed
+- Task Priority Management
+- Due Date Tracking
+- Search and Filter Tasks
+- Dashboard with Task Statistics
+- Calendar View
+- Productivity Analytics
+- Multi-user Support
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+**Frontend**
+- React.js
+- CSS
+- Recharts
+- Lucide React
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+**Backend**
+- Python
+- Flask
+- Flask-JWT-Extended
+- SQLite
 
-### `npm test`
+## Project Structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```text
+TaskMate/
+├── backend/
+│   └── app.py
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── App.js
+│   └── App.css
+├── package.json
+└── README.md
+```
 
-### `npm run build`
+## Run Locally
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### 1. Clone the repository
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+git clone https://github.com/santhosh-cancode/Task-mate.git
+cd Task-mate
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 2. Frontend setup
 
-### `npm run eject`
+```bash
+npm install
+npm start
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### 3. Backend setup
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+cd backend
+python -m venv .venv
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Activate the virtual environment and install the required Python packages.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Configure your environment variables, including `JWT_SECRET_KEY`, before starting the Flask backend.
 
-## Learn More
+```bash
+python app.py
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Project Goal
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+To build a simple and practical productivity application with secure user authentication and personal task tracking.
 
-### Code Splitting
+## Developer
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+**Santhosh S.**
 
-### Analyzing the Bundle Size
+GitHub: https://github.com/santhosh-cancode
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+LinkedIn: https://www.linkedin.com/in/santhosh-s-201951278/
