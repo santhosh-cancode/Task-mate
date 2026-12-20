@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   CheckSquare,
   Mail,
@@ -22,6 +22,7 @@ import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
 import Calendar from "./pages/Calendar";
 import Analytics from "./pages/Analytics";
+import Settings from "./pages/Settings";
 
 import "./App.css";
 
@@ -29,6 +30,15 @@ const API_URL = "https://santhoshsakthivel.pythonanywhere.com";
 
 function App() {
   const [page, setPage] = useState("dashboard");
+
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("taskmate_theme") || "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("taskmate_theme", theme);
+  }, [theme]);
 
   const [token, setToken] = useState(
     localStorage.getItem("taskmate_token")
@@ -333,6 +343,14 @@ function App() {
       {page === "tasks" && <Tasks />}
       {page === "calendar" && <Calendar />}
       {page === "analytics" && <Analytics />}
+      {page === "settings" && (
+        <Settings
+          user={user}
+          theme={theme}
+          setTheme={setTheme}
+          onLogout={handleLogout}
+        />
+      )}
     </div>
   );
 }

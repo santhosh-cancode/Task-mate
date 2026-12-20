@@ -1,5 +1,5 @@
 import React from "react";
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 function Header() {
   return (
@@ -13,16 +13,6 @@ function Header() {
         <div className="search-box">
           <Search size={17} />
           <input placeholder="Search tasks..." />
-        </div>
-
-        <button className="notification" aria-label="Notifications">
-          <Bell size={18} />
-          <span className="notification-dot" />
-        </button>
-
-        <div className="profile">
-          <div className="avatar">S</div>
-          <span>Santhosh</span>
         </div>
       </div>
     </header>

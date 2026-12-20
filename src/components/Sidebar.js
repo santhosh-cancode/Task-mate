@@ -49,7 +49,11 @@ function Sidebar({ page, setPage }) {
       </nav>
 
       <div className="sidebar-bottom">
-        <button className="nav-item" title="Settings">
+        <button
+          className={`nav-item ${page === "settings" ? "active" : ""}`}
+          onClick={() => setPage("settings")}
+          title="Settings"
+        >
           <Settings size={19} />
           <span>Settings</span>
         </button>
