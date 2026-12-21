@@ -1,16 +1,62 @@
-import React from "react";
-import { User, Mail, Sun, Moon, Power, Palette, ShieldCheck } from "lucide-react";
+import React, { useState } from "react";
+import {
+  User,
+  Mail,
+  Sun,
+  Moon,
+  Power,
+  Palette,
+  ShieldCheck,
+  Download,
+  Database
+} from "lucide-react";
 
-function Settings({ user, theme, setTheme, onLogout }) {
+import { apiFetch, getLocalTodayString } from "../api";
+
+function Settings({ user, theme, setTheme, onLogout, notify, onUnauthorized }) {
   const displayName = user?.name || "User";
   const initial = displayName.trim().charAt(0).toUpperCase() || "U";
   const isDark = theme === "dark";
+  const [exporting, setExporting] = useState(false);
+
+  const exportBackupJson = async () => {
+    setExporting(true);
+    try {
+      const tasks = await apiFetch("/tasks", {}, onUnauthorized);
+      const payload = {
+        app: "TaskMate",
+        exported_at: new Date().toISOString(),
+        user: { name: displayName, email: user?.email || "" },
+        tasks: Array.isArray(tasks) ? tasks : []
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `taskmate-backup-${getLocalTodayString()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+
+      if (notify) {
+        notify(`Backed up ${payload.tasks.length} tasks as JSON.`, "success");
+      }
+    } catch (err) {
+      if (err.status !== 401 && notify) {
+        notify(err.message || "Unable to export backup.", "error");
+      }
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <main className="dashboard">
       <div className="welcome">
         <h2>Settings</h2>
-        <p>Manage your account, appearance, and session preferences.</p>
+        <p>Manage your account, appearance, data backup, and session.</p>
       </div>
 
       <div className="settings-grid">
@@ -26,22 +72,34 @@ function Settings({ user, theme, setTheme, onLogout }) {
             </div>
           </div>
 
-          <div className="settings-profile">
-            <div className="settings-avatar">{initial}</div>
+          <div className="settings-profile-row">
+            <div className="settings-profile">
+              <div className="settings-avatar">{initial}</div>
 
-            <div className="settings-profile-info">
-              <div className="settings-profile-name">{displayName}</div>
-              {user?.email && (
-                <div className="settings-profile-email">
-                  <Mail size={14} />
-                  <span>{user.email}</span>
-                </div>
-              )}
-              <span className="settings-status-pill">
-                <span className="user-bar-dot" />
-                Active Session
-              </span>
+              <div className="settings-profile-info">
+                <div className="settings-profile-name">{displayName}</div>
+                {user?.email && (
+                  <div className="settings-profile-email">
+                    <Mail size={14} />
+                    <span>{user.email}</span>
+                  </div>
+                )}
+                <span className="settings-status-pill">
+                  <span className="user-bar-dot" />
+                  Active Session
+                </span>
+              </div>
             </div>
+
+            <button
+              type="button"
+              className="toolbar-export-btn"
+              onClick={exportBackupJson}
+              disabled={exporting}
+            >
+              {exporting ? <Database size={15} /> : <Download size={15} />}
+              {exporting ? "Exporting..." : "Backup JSON"}
+            </button>
           </div>
         </section>
 

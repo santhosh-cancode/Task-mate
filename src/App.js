@@ -1,22 +1,23 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   CheckSquare,
   Mail,
   Lock,
   User,
-  LogOut,
   ArrowRight,
   CalendarDays,
   BarChart3,
   ListChecks,
   AlertCircle,
   CheckCircle2,
-  Sparkles
+  Sparkles,
+  Eye,
+  EyeOff
 } from "lucide-react";
 
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
+import ToastContainer from "./components/Toast";
 
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
@@ -24,12 +25,27 @@ import Calendar from "./pages/Calendar";
 import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
 
+import { API_URL } from "./api";
 import "./App.css";
 
-const API_URL = "https://santhoshsakthivel.pythonanywhere.com";
+function getPasswordStrength(value) {
+  if (!value) return { score: 0, label: "", className: "" };
+  let score = 0;
+  if (value.length >= 8) score += 1;
+  if (value.length >= 12) score += 1;
+  if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score += 1;
+  if (/\d/.test(value)) score += 1;
+  if (/[^A-Za-z0-9]/.test(value)) score += 1;
+
+  if (score <= 2) return { score: 33, label: "Weak", className: "weak" };
+  if (score <= 3) return { score: 66, label: "Good", className: "good" };
+  return { score: 100, label: "Strong", className: "strong" };
+}
 
 function App() {
   const [page, setPage] = useState("dashboard");
+  const [globalSearch, setGlobalSearch] = useState("");
+  const [toasts, setToasts] = useState([]);
 
   const [theme, setTheme] = useState(
     () => localStorage.getItem("taskmate_theme") || "light"
@@ -53,11 +69,45 @@ function App() {
   });
 
   const [isRegister, setIsRegister] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const notify = useCallback((text, type = "success") => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev.slice(-3), { id, message: text, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 3400);
+  }, []);
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const handleLogout = useCallback((reason) => {
+    localStorage.removeItem("taskmate_token");
+    localStorage.removeItem("taskmate_user");
+
+    setToken(null);
+    setUser(null);
+    setPage("dashboard");
+    setGlobalSearch("");
+    setEmail("");
+    setPassword("");
+    setShowPassword(false);
+    setMessage(typeof reason === "string" ? reason : "");
+  }, []);
+
+  const handleGlobalSearch = (value) => {
+    setGlobalSearch(value);
+    if (value.trim() && page !== "tasks") {
+      setPage("tasks");
+    }
+  };
 
   const handleAuth = async (e) => {
     e.preventDefault();
@@ -90,12 +140,14 @@ function App() {
         setMessage("Registration successful! Please login.");
         setIsRegister(false);
         setPassword("");
+        setShowPassword(false);
       } else {
         localStorage.setItem("taskmate_token", data.access_token);
         localStorage.setItem("taskmate_user", JSON.stringify(data.user));
 
         setToken(data.access_token);
         setUser(data.user);
+        notify(`Signed in as ${data.user?.name || "User"}`, "success");
       }
     } catch (error) {
       setMessage(error.message);
@@ -104,22 +156,11 @@ function App() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("taskmate_token");
-    localStorage.removeItem("taskmate_user");
-
-    setToken(null);
-    setUser(null);
-    setPage("dashboard");
-    setEmail("");
-    setPassword("");
-    setMessage("");
-  };
-
   // LOGIN AND REGISTER SCREEN
   if (!token) {
     const isSuccessMessage =
       message && message.toLowerCase().includes("successful");
+    const strength = isRegister ? getPasswordStrength(password) : null;
 
     return (
       <div className="auth-page">
@@ -154,7 +195,7 @@ function App() {
                 </div>
                 <div>
                   <strong>Structured Task Management</strong>
-                  <span>Prioritize, filter, and complete tasks effortlessly.</span>
+                  <span>Prioritize, filter, sort, and export tasks effortlessly.</span>
                 </div>
               </div>
 
@@ -163,8 +204,8 @@ function App() {
                   <CalendarDays size={17} />
                 </div>
                 <div>
-                  <strong>Visual Deadline Calendar</strong>
-                  <span>Stay ahead of upcoming due dates at a glance.</span>
+                  <strong>Interactive Deadline Calendar</strong>
+                  <span>Click any date to review or quick-add scheduled tasks.</span>
                 </div>
               </div>
 
@@ -174,7 +215,7 @@ function App() {
                 </div>
                 <div>
                   <strong>Live Productivity Analytics</strong>
-                  <span>Track completion rates and priority balance.</span>
+                  <span>Track completion rates, overdue risk, and priority balance.</span>
                 </div>
               </div>
             </div>
@@ -250,15 +291,37 @@ function App() {
                     <Lock size={17} />
                   </span>
                   <input
-                    className="auth-input"
-                    type="password"
+                    className="auth-input auth-input-password"
+                    type={showPassword ? "text" : "password"}
                     placeholder="Password (minimum 8 characters)"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     minLength={8}
                     required
                   />
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
                 </div>
+
+                {isRegister && password.length > 0 && (
+                  <div className="password-strength">
+                    <div className="password-strength-track">
+                      <div
+                        className={`password-strength-fill ${strength.className}`}
+                        style={{ width: `${strength.score}%` }}
+                      />
+                    </div>
+                    <span className={`password-strength-label ${strength.className}`}>
+                      {strength.label}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {message && (
@@ -306,6 +369,7 @@ function App() {
                 onClick={() => {
                   setIsRegister(!isRegister);
                   setMessage("");
+                  setShowPassword(false);
                 }}
               >
                 {isRegister ? "Login" : "Register"}
@@ -322,35 +386,48 @@ function App() {
     <div className="app-shell">
       <Sidebar page={page} setPage={setPage} />
 
-      <Header />
+      <Header
+        page={page}
+        searchQuery={globalSearch}
+        onSearchChange={handleGlobalSearch}
+      />
 
-      <div className="user-bar">
-        <span className="user-bar-info">
-          <span className="user-bar-dot" />
-          Welcome, <strong>{user?.name || "User"}</strong>
-        </span>
-
-        <button
-          onClick={handleLogout}
-          className="logout-button"
-        >
-          <LogOut size={14} />
-          Logout
-        </button>
-      </div>
-
-      {page === "dashboard" && <Dashboard />}
-      {page === "tasks" && <Tasks />}
-      {page === "calendar" && <Calendar />}
-      {page === "analytics" && <Analytics />}
+      {page === "dashboard" && (
+        <Dashboard
+          user={user}
+          onNavigate={setPage}
+          onUnauthorized={handleLogout}
+        />
+      )}
+      {page === "tasks" && (
+        <Tasks
+          searchQuery={globalSearch}
+          onSearchChange={setGlobalSearch}
+          notify={notify}
+          onUnauthorized={handleLogout}
+        />
+      )}
+      {page === "calendar" && (
+        <Calendar
+          notify={notify}
+          onUnauthorized={handleLogout}
+        />
+      )}
+      {page === "analytics" && (
+        <Analytics onUnauthorized={handleLogout} />
+      )}
       {page === "settings" && (
         <Settings
           user={user}
           theme={theme}
           setTheme={setTheme}
-          onLogout={handleLogout}
+          onLogout={() => handleLogout()}
+          notify={notify}
+          onUnauthorized={handleLogout}
         />
       )}
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

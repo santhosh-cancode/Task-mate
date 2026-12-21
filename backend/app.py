@@ -3,6 +3,8 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import sqlite3
 import os
+import re
+from datetime import datetime, timedelta
 
 from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -27,18 +29,43 @@ if not app.config["JWT_SECRET_KEY"]:
         "JWT_SECRET_KEY is missing. Check your backend .env file."
     )
 
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=7)
+
 jwt = JWTManager(app)
+
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+    if origin.strip()
+]
 
 CORS(
     app,
     resources={
         r"/*": {
-            "origins": ["http://localhost:3000"]
+            "origins": cors_origins
         }
     }
 )
 
-DATABASE = "taskmate.db"
+DATABASE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "taskmate.db"
+)
+
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def validate_due_date(value):
+    if value is None or value == "":
+        return None, True
+    if not isinstance(value, str):
+        return None, False
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+        return value, True
+    except ValueError:
+        return None, False
 
 
 # DATABASE CONNECTION
@@ -124,7 +151,7 @@ def register():
             "error": "All fields are required"
         }), 400
 
-    if "@" not in email or "." not in email:
+    if not EMAIL_REGEX.match(email):
         return jsonify({
             "error": "Enter a valid email address"
         }), 400
@@ -245,6 +272,12 @@ def add_task():
             "error": "Invalid priority"
         }), 400
 
+    due_date, is_valid_date = validate_due_date(data.get("due_date"))
+    if not is_valid_date:
+        return jsonify({
+            "error": "Due date must be in YYYY-MM-DD format"
+        }), 400
+
     with get_db() as conn:
         cursor = conn.execute("""
             INSERT INTO tasks (name, priority, due_date, user_id)
@@ -252,7 +285,7 @@ def add_task():
         """, (
             name.strip(),
             priority,
-            data.get("due_date") or None,
+            due_date,
             user_id
         ))
 
@@ -306,6 +339,14 @@ def update_task(task_id):
                 "error": "Invalid priority"
             }), 400
 
+        due_date, is_valid_date = validate_due_date(
+            data.get("due_date", existing["due_date"])
+        )
+        if not is_valid_date:
+            return jsonify({
+                "error": "Due date must be in YYYY-MM-DD format"
+            }), 400
+
         conn.execute("""
             UPDATE tasks
             SET name = ?, priority = ?, due_date = ?, completed = ?
@@ -313,7 +354,7 @@ def update_task(task_id):
         """, (
             name.strip(),
             priority,
-            due_date or None,
+            due_date,
             int(bool(completed)),
             task_id,
             user_id
@@ -347,4 +388,5 @@ def delete_task(task_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    debug_mode = os.getenv("FLASK_DEBUG", "false").lower() == "true"
+    app.run(debug=debug_mode, port=5000)

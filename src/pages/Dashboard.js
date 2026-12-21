@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   CheckCircle,
   Clock,
   ListTodo,
   AlertCircle,
   Target,
-  ClipboardList
+  ClipboardList,
+  ArrowRight,
+  RotateCcw
 } from "lucide-react";
 
 import {
@@ -20,75 +22,56 @@ import {
 } from "recharts";
 
 import StatCard from "../components/StatCard";
+import { apiFetch, getLocalTodayString } from "../api";
 
-const API = "https://santhoshsakthivel.pythonanywhere.com";
+const BAR_COLORS = ["#059669", "#d97706", "#be123c"];
 
-const BAR_COLORS = ["#10b981", "#f59e0b", "#e11d48"];
-
-function Dashboard() {
+function Dashboard({ user, onNavigate, onUnauthorized }) {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const displayName = user?.name?.trim();
 
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
+    setError("");
     try {
-      const token = localStorage.getItem("taskmate_token");
-
-      const response = await fetch(`${API}/tasks`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error("Unable to fetch tasks");
+      const data = await apiFetch("/tasks", {}, onUnauthorized);
+      setTasks(Array.isArray(data) ? data : []);
+    } catch (err) {
+      if (err.status !== 401) {
+        setError(err.message || "Unable to fetch tasks.");
       }
-
-      const data = await response.json();
-      setTasks(data);
-
-    } catch (error) {
-      console.error(error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [onUnauthorized]);
 
   useEffect(() => {
     fetchTasks();
-  }, []);
+  }, [fetchTasks]);
 
-  // Today's date
-  const now = new Date();
-
-  const today = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
-  ].join("-");
+  const today = getLocalTodayString();
 
   // Statistics
   const total = tasks.length;
-
-  const completed = tasks.filter(
-    task => Boolean(task.completed)
-  ).length;
-
+  const completed = tasks.filter((task) => Boolean(task.completed)).length;
   const pending = total - completed;
-
   const overdue = tasks.filter(
-    task =>
-      !task.completed &&
-      task.due_date &&
-      task.due_date < today
+    (task) => !task.completed && task.due_date && task.due_date < today
+  ).length;
+  const onTrack = Math.max(0, pending - overdue);
+  const dueToday = tasks.filter(
+    (task) => !task.completed && task.due_date === today
   ).length;
 
   const completionRate = total
     ? Math.round((completed / total) * 100)
     : 0;
 
+  // Non-overlapping breakdown so chart bars sum accurately to total
   const chartData = [
     { name: "Completed", tasks: completed },
-    { name: "Pending", tasks: pending },
+    { name: "On Track", tasks: onTrack },
     { name: "Overdue", tasks: overdue }
   ];
 
@@ -102,9 +85,10 @@ function Dashboard() {
 
   return (
     <main className="dashboard">
-
       <div className="welcome">
-        <h2>Welcome back, Santhosh! 👋</h2>
+        <h2>
+          {displayName ? `Welcome back, ${displayName}! 👋` : "Welcome back! 👋"}
+        </h2>
         <p>Here is your productivity overview.</p>
       </div>
 
@@ -113,15 +97,22 @@ function Dashboard() {
           <div className="loading-spinner" />
           <p>Loading dashboard...</p>
         </div>
+      ) : error ? (
+        <div className="error-state">
+          <AlertCircle size={24} />
+          <p>{error}</p>
+          <button type="button" className="toolbar-export-btn" onClick={fetchTasks}>
+            <RotateCcw size={14} /> Retry
+          </button>
+        </div>
       ) : (
         <>
           <div className="stats-grid">
-
             <StatCard
               title="Total Tasks"
               value={total}
-              icon={<ListTodo size={20} color="#4f46e5" />}
-              color="#eef2ff"
+              icon={<ListTodo size={20} color="#1e40af" />}
+              color="#eff6ff"
               description="All your tasks"
             />
 
@@ -144,15 +135,13 @@ function Dashboard() {
             <StatCard
               title="Overdue"
               value={overdue}
-              icon={<AlertCircle size={20} color="#e11d48" />}
+              icon={<AlertCircle size={20} color="#be123c" />}
               color="#fff1f2"
               description="Need attention"
             />
-
           </div>
 
           <section className="panel progress-panel">
-
             <div className="progress-header">
               <h3>
                 <span className="progress-title-icon">
@@ -173,20 +162,21 @@ function Dashboard() {
 
             <div className="progress-meta">
               <span>{completed} out of {total} tasks completed</span>
-              <span>{pending} remaining</span>
+              <span>
+                {dueToday > 0 ? `${dueToday} due today · ` : ""}
+                {pending} remaining
+              </span>
             </div>
-
           </section>
 
           <div className="dashboard-grid">
-
             <section className="panel chart-panel">
-
               <h3>Task Overview</h3>
-              <p className="panel-subtitle">Live statistics from your tasks</p>
+              <p className="panel-subtitle">
+                Completed, on-track, and overdue task breakdown
+              </p>
 
               <div className="chart">
-
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={chartData}
@@ -235,19 +225,25 @@ function Dashboard() {
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
-
               </div>
-
             </section>
 
             <section className="panel recent-panel">
-
               <div className="panel-header">
                 <div>
                   <h3>Recent Tasks</h3>
                   <p className="panel-subtitle">Your latest saved tasks</p>
                 </div>
-                <span className="count-pill">{recentTasks.length}</span>
+
+                {onNavigate && (
+                  <button
+                    type="button"
+                    className="text-action-btn"
+                    onClick={() => onNavigate("tasks")}
+                  >
+                    View all <ArrowRight size={13} />
+                  </button>
+                )}
               </div>
 
               {recentTasks.length === 0 ? (
@@ -255,17 +251,24 @@ function Dashboard() {
                   <div className="empty-state-icon">
                     <ClipboardList size={22} />
                   </div>
-                  <p>No tasks available.</p>
+                  <p>No tasks available yet.</p>
+                  {onNavigate && (
+                    <button
+                      type="button"
+                      className="text-action-btn"
+                      onClick={() => onNavigate("tasks")}
+                    >
+                      Create your first task <ArrowRight size={13} />
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="task-list">
-                  {recentTasks.map(task => (
-
+                  {recentTasks.map((task) => (
                     <div
                       className={`task-row ${task.completed ? "is-completed" : ""}`}
                       key={task.id}
                     >
-
                       <div className="task-row-content">
                         <h4>{task.name}</h4>
                         <div className="task-meta">
@@ -275,26 +278,23 @@ function Dashboard() {
                         </div>
                       </div>
 
-                      <span className={
-                        task.completed
-                          ? "status completed"
-                          : "status pending"
-                      }>
+                      <span
+                        className={
+                          task.completed
+                            ? "status completed"
+                            : "status pending"
+                        }
+                      >
                         {task.completed ? "Completed" : "Pending"}
                       </span>
-
                     </div>
-
                   ))}
                 </div>
               )}
-
             </section>
-
           </div>
         </>
       )}
-
     </main>
   );
 }
